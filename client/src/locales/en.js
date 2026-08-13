@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -106,6 +107,16 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Orders',
+    submittedDescription: 'Restocking orders you submitted, with supplier lead times',
+    noSubmittedOrders: 'No restocking orders submitted yet.',
+    leadTime: 'Lead Time',
+    leadTimeRange: '{min}-{max} days',
+    arrivesIn: 'in {count} days',
+    arrivesToday: 'arriving today',
+    overdue: '{count} days overdue',
+    submittedOn: 'Submitted',
+    arrives: 'arrives {date}',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
@@ -186,6 +197,49 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and fund forecast shortfalls before they become backorders',
+    budget: {
+      title: 'Available Budget',
+      label: 'Budget',
+      hint: 'Drag to set how much you can spend this cycle'
+    },
+    stats: {
+      budget: 'Budget',
+      allocated: 'Allocated',
+      remaining: 'Remaining',
+      itemsFunded: 'Items Funded',
+      coverage: 'Shortfall Coverage'
+    },
+    recommendations: 'Recommended Restock',
+    emptyRecommendations: 'No forecast shortfalls to restock. Every item is forecast at or below current demand.',
+    noneFunded: 'The current budget does not cover any recommended line. Increase the budget to fund the first item.',
+    allFunded: 'This budget covers every forecast shortfall.',
+    funded: 'Funded',
+    notFunded: 'Not funded',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    submitted: 'Order {orderNumber} submitted. {count} items, {total}, expected {date}.',
+    viewInOrders: 'View in Orders',
+    submitFailed: 'Failed to submit restocking order',
+    method: 'Ranked by trend urgency, then lowest unit cost. Each line is funded in full or skipped.',
+    table: {
+      rank: '#',
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      shortfall: 'Shortfall',
+      unitCost: 'Unit Cost',
+      quantity: 'Qty',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time',
+      status: 'Status'
+    },
+    days: '{count} days'
   },
 
   // Filters
