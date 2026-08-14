@@ -27,6 +27,66 @@
         </div>
       </div>
 
+      <div class="card submitted-orders-card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submittedOrders') }} ({{ submittedOrders.length }})</h3>
+        </div>
+        <p class="card-description">{{ t('orders.submittedDescription') }}</p>
+
+        <div v-if="!submittedOrders.length" class="empty-state">
+          {{ t('orders.noSubmittedOrders') }}
+        </div>
+
+        <div v-else class="submitted-list">
+          <div v-for="order in submittedOrders" :key="order.id" class="submitted-order">
+            <div class="submitted-order-top">
+              <div class="submitted-order-id">
+                <strong>{{ order.order_number }}</strong>
+                <span :class="['badge', getOrderStatusClass(order.status)]">
+                  {{ t(`status.${order.status.toLowerCase()}`) }}
+                </span>
+              </div>
+              <div class="submitted-order-value">{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</div>
+            </div>
+
+            <div class="submitted-order-meta">
+              <span class="meta-item">{{ t('orders.submittedOn') }}: {{ formatDate(order.order_date) }}</span>
+              <span class="meta-item">{{ t('orders.itemsCount', { count: order.items.length }) }}</span>
+              <span class="meta-item">{{ t('orders.leadTime') }}: {{ formatLeadTime(order) }}</span>
+              <span :class="['badge', getArrivalInfo(order).className]">
+                {{ t('orders.arrives', { date: formatDate(order.expected_delivery) }) }} &middot; {{ getArrivalInfo(order).text }}
+              </span>
+            </div>
+
+            <details class="items-details submitted-items-details">
+              <summary class="items-summary">{{ t('orders.table.items') }}</summary>
+              <div class="submitted-items-dropdown">
+                <table class="submitted-items-table">
+                  <thead>
+                    <tr>
+                      <th>{{ t('inventory.table.sku') }}</th>
+                      <th>{{ t('inventory.table.itemName') }}</th>
+                      <th>{{ t('orders.quantity') }}</th>
+                      <th>{{ t('orders.leadTime') }}</th>
+                      <th>{{ t('orders.table.expectedDelivery') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in order.items" :key="item.sku">
+                      <td>{{ item.sku }}</td>
+                      <td>{{ translateProductName(item.name) }}</td>
+                      <td>{{ item.quantity }}</td>
+                      <td>{{ t('restocking.days', { count: item.lead_time_days }) }}</td>
+                      <td>{{ formatDate(item.expected_arrival) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
@@ -133,6 +193,51 @@ export default {
       return orders.value.filter(order => order.status === status)
     }
 
+    // Restocking orders submitted from the Restocking tab, newest first. They live in
+    // the same list "All Orders" renders (tagged order_type: 'restock'), so this is a
+    // filtered view on top, not a separate fetch.
+    const submittedOrders = computed(() => {
+      return orders.value
+        .filter(order => order.order_type === 'restock')
+        .sort((a, b) => new Date(b.order_date) - new Date(a.order_date))
+    })
+
+    const getLeadTimeRange = (order) => {
+      const days = (order.items || [])
+        .map(item => item.lead_time_days)
+        .filter(value => typeof value === 'number' && !isNaN(value))
+      if (!days.length) return { min: 0, max: 0 }
+      return { min: Math.min(...days), max: Math.max(...days) }
+    }
+
+    const formatLeadTime = (order) => {
+      const { min, max } = getLeadTimeRange(order)
+      return min === max
+        ? t('restocking.days', { count: min })
+        : t('orders.leadTimeRange', { min, max })
+    }
+
+    // Arrival status relative to "today", compared at day granularity so an order
+    // due earlier today doesn't read as overdue.
+    const getArrivalInfo = (order) => {
+      const expected = new Date(order.expected_delivery)
+      if (isNaN(expected.getTime())) {
+        return { text: '', className: 'info' }
+      }
+
+      const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+      const msPerDay = 24 * 60 * 60 * 1000
+      const diffDays = Math.round((startOfDay(expected) - startOfDay(new Date())) / msPerDay)
+
+      if (diffDays > 0) {
+        return { text: t('orders.arrivesIn', { count: diffDays }), className: 'info' }
+      }
+      if (diffDays === 0) {
+        return { text: t('orders.arrivesToday'), className: 'success' }
+      }
+      return { text: t('orders.overdue', { count: Math.abs(diffDays) }), className: 'danger' }
+    }
+
     const getOrderStatusClass = (status) => {
       const statusMap = {
         'Delivered': 'success',
@@ -160,9 +265,12 @@ export default {
       loading,
       error,
       orders,
+      submittedOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      formatLeadTime,
+      getArrivalInfo,
       currencySymbol,
       translateProductName,
       translateCustomerName
@@ -275,5 +383,103 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+/* Submitted Orders */
+.card-description {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.submitted-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.submitted-order {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.submitted-order-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.submitted-order-id {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.938rem;
+  color: #0f172a;
+}
+
+.submitted-order-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.submitted-order-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.625rem;
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.meta-item {
+  white-space: nowrap;
+}
+
+.submitted-items-details {
+  margin-top: 0.75rem;
+}
+
+.submitted-items-dropdown {
+  position: static;
+  margin-top: 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.submitted-items-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.submitted-items-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.submitted-items-table td {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid #f1f5f9;
+  color: #334155;
+  font-size: 0.875rem;
 }
 </style>

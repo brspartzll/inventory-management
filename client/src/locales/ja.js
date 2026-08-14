@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -106,6 +107,16 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '発注済み注文',
+    submittedDescription: '送信した補充発注とサプライヤーのリードタイム',
+    noSubmittedOrders: '補充発注はまだありません。',
+    leadTime: 'リードタイム',
+    leadTimeRange: '{min}〜{max}日',
+    arrivesIn: '残り{count}日',
+    arrivesToday: '本日到着予定',
+    overdue: '{count}日遅延',
+    submittedOn: '送信日',
+    arrives: '{date}到着予定',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -186,6 +197,50 @@ export default {
       trend: 'トレンド',
       period: '期間'
     }
+  },
+
+  // Filters
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定し、バックオーダーになる前に予測不足分を手当てします',
+    budget: {
+      title: '利用可能予算',
+      label: '予算',
+      hint: 'このサイクルで使える金額をドラッグして設定'
+    },
+    stats: {
+      budget: '予算',
+      allocated: '割当額',
+      remaining: '残額',
+      itemsFunded: '手当済み品目',
+      coverage: '不足分カバー率'
+    },
+    recommendations: '推奨補充リスト',
+    emptyRecommendations: '補充が必要な予測不足はありません。すべての品目が現在の需要以下の予測です。',
+    noneFunded: '現在の予算ではどの品目も手当てできません。予算を増やしてください。',
+    allFunded: 'この予算ですべての予測不足分をカバーできます。',
+    funded: '手当済み',
+    notFunded: '未手当',
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    submitted: '注文 {orderNumber} を送信しました。{count}品目、{total}、到着予定 {date}。',
+    viewInOrders: '注文タブで見る',
+    submitFailed: '補充発注の送信に失敗しました',
+    method: '需要トレンドの緊急度、次に単価の安い順。各行は全額手当てまたは見送りです。',
+    table: {
+      rank: '#',
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: 'トレンド',
+      shortfall: '不足数',
+      unitCost: '単価',
+      quantity: '数量',
+      lineTotal: '小計',
+      leadTime: 'リードタイム',
+      status: 'ステータス'
+    },
+    days: '{count}日'
   },
 
   // Filters
